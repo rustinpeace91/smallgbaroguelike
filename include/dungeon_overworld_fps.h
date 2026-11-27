@@ -26,6 +26,8 @@ namespace dungeon
         south = 3
     };
 
+    
+
     constexpr std::array<int, 4> playerAngles = {0, 90, 180, 270};
 
     struct coordinates
@@ -44,13 +46,15 @@ namespace dungeon
         bn::optional<scene_type> update() override;
 
     private:
-        GameState& game_state_;
+        GameState& game_state_;        
         bn::sprite_text_generator& text_generator_;
         DungeonDialogueMenu dialogue_menu_;
         direction player_direction = direction::east;
         coordinates current_coordinates{0, 0};
         int player_dir_counter_ = 0;
         int valid_tile_index_ = 0;
+        bool flip_floor = 0;
+        int floor_iteration = 0;
 
         bn::regular_bg_ptr map_bg_;
         bn::sprite_ptr player_sprite_;

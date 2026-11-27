@@ -11,6 +11,7 @@
 #include "bn_sprite_items_knight.h"
 #include "bn_sprite_items_menuarrow.h"
 #include "bn_regular_bg_items_map.h"
+#include "bn_regular_bg_items_fcieling1.h"
 
 #include "bn_log.h"
 #include "movement.h"
@@ -18,10 +19,10 @@
 
 
 static bn::point calculate_sprite_position(
-    int x,
-    int y,
-    int map_dimensions_width,
-    int map_dimensions_height
+  int x,
+  int y,
+  int map_dimensions_width,
+  int map_dimensions_height
 ){
     bn::fixed player_sprite_x =
         bn::fixed(x * 8) -
@@ -44,13 +45,14 @@ namespace dungeon
         dungeon::GameState& game_state,
         bn::sprite_text_generator& text_generator
     ) : Scene(),
-                             game_state_(game_state),
-                             text_generator_(text_generator),
-                             dialogue_menu_(text_generator),
-                             map_bg_(bn::regular_bg_items::map.create_bg(0, 0)),
-                             player_sprite_(bn::sprite_items::knight.create_sprite(0, 0)),
-                             map_item_(bn::regular_bg_items::map.map_item()),
-                             valid_map_cell_(map_item_.cell(0, 0))
+        game_state_(game_state),
+        text_generator_(text_generator),
+        dialogue_menu_(text_generator),
+        // TODO: fix pixels
+        map_bg_(bn::regular_bg_items::fcieling1.create_bg(-20, -20)),
+        player_sprite_(bn::sprite_items::knight.create_sprite(0, 0)),
+        map_item_(bn::regular_bg_items::map.map_item()),
+        valid_map_cell_(map_item_.cell(0, 0))
     {
     valid_tile_index_ =
         bn::regular_bg_map_cell_info(valid_map_cell_).tile_index();
@@ -59,18 +61,18 @@ namespace dungeon
     player_map_position_.set_y(game_state_.player.y);
 
     player_sprite_.set_tiles(
-        bn::sprite_items::knight.tiles_item(),
-        game_state_.player.facing_dir);
+      bn::sprite_items::knight.tiles_item(),
+      game_state_.player.facing_dir);
 
     // player_sprite_.set_position(player_sprite_x, player_sprite_y);
 
     // map_bg_.set_position(0 - player_sprite_x, 0 - player_sprite_y);
 
     bn::point position = calculate_sprite_position(
-        player_map_position_.x(),
-        player_map_position_.y(),
-        map_item_.dimensions().width(),
-        map_item_.dimensions().height()
+      player_map_position_.x(),
+      player_map_position_.y(),
+      map_item_.dimensions().width(),
+      map_item_.dimensions().height()
     );
 
     map_bg_.set_position(-position.x(), -position.y());
@@ -161,68 +163,17 @@ namespace dungeon
 
         if (bn::keypad::up_pressed())
         {
-            direction dir =
-                static_cast<direction>(game_state_.player.facing_dir);
-
-            coordinates new_movement =
-                genereate_new_playerdir(dir, 1);
-
-            int new_y =
-                new_player_map_position.y() + new_movement.y;
-
-            int new_x =
-                new_player_map_position.x() + new_movement.x;
-
-            new_player_map_position.set_y(new_y);
-            new_player_map_position.set_x(new_x);
+            flip_floor = !flip_floor;
+            floor_iteration ++;
         }
         else if (bn::keypad::down_pressed())
         {
-            direction dir =
-                static_cast<direction>(game_state_.player.facing_dir);
-
-            coordinates new_movement =
-                genereate_new_playerdir(dir, -1);
-
-            int new_y =
-                new_player_map_position.y() + new_movement.y;
-
-            int new_x =
-                new_player_map_position.x() + new_movement.x;
-
-            new_player_map_position.set_y(new_y);
-            new_player_map_position.set_x(new_x);
+            flip_floor = !flip_floor;
+            floor_iteration--;
         }
         if (bn::keypad::b_pressed()) {
             return dungeon::scene_type::MENU;
         }
-
-        bn::regular_bg_map_cell player_map_cell =
-            map_item_.cell(new_player_map_position);
-
-        int player_tile_index =
-            bn::regular_bg_map_cell_info(player_map_cell).tile_index();
-
-        // TODO: do we need player_map_position_ anymore? 
-        if (player_tile_index == valid_tile_index_)
-        {
-            player_map_position_ = new_player_map_position;
-        }
-        // set internal game coordinates
-        game_state_.player.x = player_map_position_.x();
-        game_state_.player.y = player_map_position_.y();
-        
-        // player_sprite_.set_position(player_sprite_x, player_sprite_y);
-        // move map...or player (pick your poison) accordingly
-        bn::point offset = calculate_sprite_position(
-          player_map_position_.x(),
-          player_map_position_.y(),
-          map_item_.dimensions().width(),
-          map_item_.dimensions().height()
-        );
-        map_bg_.set_position(0 - offset.x(), 0 - offset.y());
-        dialogue_menu_.update();
-
         return bn::nullopt;
     }
 
