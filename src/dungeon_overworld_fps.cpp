@@ -17,6 +17,8 @@
 #include "bn_regular_bg_items_f2.h"
 #include "bn_regular_bg_items_f3.h"
 #include "bn_regular_bg_items_f4.h"
+#include "wall_test_assets.h"
+
 
 #include "bn_log.h"
 #include "movement.h"
@@ -41,6 +43,11 @@ static bn::point calculate_sprite_position(
         bn::fixed(2);
 
     return bn::point(player_sprite_x.integer(), player_sprite_y.integer());
+}
+
+const bn::regular_bg_item& test_wall_asset(int index)
+{
+  return *dungeon::wall_test_assets[index];
 }
 
 namespace dungeon
@@ -80,6 +87,16 @@ namespace dungeon
       map_item_.dimensions().width(),
       map_item_.dimensions().height()
     );
+
+    // bn::regular_bg_ptr test_var = test_wall_asset(1).create_bg(0, 0);
+    // bn::regular_bg_ptr test_var1 = test_wall_asset(2).create_bg(0, 0);
+    // bn::regular_bg_ptr test_var2 = test_wall_asset(3).create_bg(0, 0);
+    // bn::regular_bg_ptr test_var3 = test_wall_asset(4).create_bg(0, 0);
+
+    for(int i = 0; i < 100; ++i)
+    {
+      walls_bg_.set_item(test_wall_asset(i));
+    }
 
     map_bg_.set_position(0, 40);
     walls_bg_.set_position(0, 40);
@@ -216,6 +233,10 @@ namespace dungeon
         }
         if (bn::keypad::b_pressed()) {
             return dungeon::scene_type::MENU;
+          for(int i = 0; i < 100; ++i)
+          {
+            walls_bg_.set_item(test_wall_asset(i));
+          }
         }
         if(bn::keypad::a_pressed()){
           debug_logger(flip_floor);
