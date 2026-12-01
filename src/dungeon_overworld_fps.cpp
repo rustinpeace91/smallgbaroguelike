@@ -12,6 +12,11 @@
 #include "bn_sprite_items_menuarrow.h"
 #include "bn_regular_bg_items_map.h"
 #include "bn_regular_bg_items_fcieling1.h"
+#include "bn_regular_bg_items_fcieling2.h"
+#include "bn_regular_bg_items_f1.h"
+#include "bn_regular_bg_items_f2.h"
+#include "bn_regular_bg_items_f3.h"
+#include "bn_regular_bg_items_f4.h"
 
 #include "bn_log.h"
 #include "movement.h"
@@ -49,8 +54,9 @@ namespace dungeon
         text_generator_(text_generator),
         dialogue_menu_(text_generator),
         // TODO: fix pixels
-        map_bg_(bn::regular_bg_items::fcieling1.create_bg(-20, -20)),
-        player_sprite_(bn::sprite_items::knight.create_sprite(0, 0)),
+        map_bg_(bn::regular_bg_items::fcieling1.create_bg(0, 0)),
+        walls_bg_(bn::regular_bg_items::f1.create_bg(0, 0)),
+        // player_sprite_(bn::sprite_items::knight.create_sprite(0, 0)),
         map_item_(bn::regular_bg_items::map.map_item()),
         valid_map_cell_(map_item_.cell(0, 0))
     {
@@ -60,9 +66,9 @@ namespace dungeon
     player_map_position_.set_x(game_state_.player.x);
     player_map_position_.set_y(game_state_.player.y);
 
-    player_sprite_.set_tiles(
-      bn::sprite_items::knight.tiles_item(),
-      game_state_.player.facing_dir);
+    // player_sprite_.set_tiles(
+    //   bn::sprite_items::knight.tiles_item(),
+    //   game_state_.player.facing_dir);
 
     // player_sprite_.set_position(player_sprite_x, player_sprite_y);
 
@@ -75,10 +81,41 @@ namespace dungeon
       map_item_.dimensions().height()
     );
 
-    map_bg_.set_position(-position.x(), -position.y());
+    map_bg_.set_position(0, 40);
+    walls_bg_.set_position(0, 40);
 
 
     }
+
+    void OverworldFPS::change_tiles(){
+      switch(floor_iteration % 4){
+        case 0:
+          walls_bg_.set_item(bn::regular_bg_items::f1);
+          break;
+        case 1:
+          walls_bg_.set_item(bn::regular_bg_items::f2);
+          break;
+        case 2:
+          walls_bg_.set_item(bn::regular_bg_items::f3);
+          break;
+        case 3:
+          walls_bg_.set_item(bn::regular_bg_items::f4);
+          break;
+        default:
+          walls_bg_.set_item(bn::regular_bg_items::f1);
+      }
+    }
+
+    void OverworldFPS::change_floor(){
+      if (flip_floor == 0) {
+        map_bg_.set_item(bn::regular_bg_items::fcieling1);
+        debug_logger(flip_floor);
+      } else {
+        map_bg_.set_item(bn::regular_bg_items::fcieling2);
+        debug_logger(flip_floor);
+      }
+    }
+
     int OverworldFPS::increment_direction(int counter, int step)
     {
         int new_counter = counter + step;
@@ -146,9 +183,9 @@ namespace dungeon
                 increment_direction(game_state_.player.facing_dir, 1);
 
 
-            player_sprite_.set_tiles(
-                bn::sprite_items::knight.tiles_item(),
-                game_state_.player.facing_dir);
+            // player_sprite_.set_tiles(
+            //     bn::sprite_items::knight.tiles_item(),
+            //     game_state_.player.facing_dir);
         }
         else if (bn::keypad::right_pressed())
         {
@@ -156,23 +193,32 @@ namespace dungeon
                 increment_direction(game_state_.player.facing_dir, -1);
 
 
-            player_sprite_.set_tiles(
-                bn::sprite_items::knight.tiles_item(),
-                game_state_.player.facing_dir);
+            // player_sprite_.set_tiles(
+            //     bn::sprite_items::knight.tiles_item(),
+            //     game_state_.player.facing_dir);
         }
 
         if (bn::keypad::up_pressed())
         {
             flip_floor = !flip_floor;
             floor_iteration ++;
+            change_floor();
+            change_tiles();
         }
         else if (bn::keypad::down_pressed())
         {
             flip_floor = !flip_floor;
-            floor_iteration--;
+            if(floor_iteration < 0){
+              floor_iteration--;
+              change_floor();
+              change_tiles();
+            }
         }
         if (bn::keypad::b_pressed()) {
             return dungeon::scene_type::MENU;
+        }
+        if(bn::keypad::a_pressed()){
+          debug_logger(flip_floor);
         }
         return bn::nullopt;
     }

@@ -53,11 +53,12 @@ namespace dungeon
         coordinates current_coordinates{0, 0};
         int player_dir_counter_ = 0;
         int valid_tile_index_ = 0;
-        bool flip_floor = 0;
+        bool flip_floor = true;
         int floor_iteration = 0;
 
         bn::regular_bg_ptr map_bg_;
-        bn::sprite_ptr player_sprite_;
+        bn::regular_bg_ptr walls_bg_;
+        // bn::sprite_ptr player_sprite_;
 
         bn::point player_map_position_ = bn::point(16, 16);
         bn::regular_bg_map_item map_item_;
@@ -65,6 +66,8 @@ namespace dungeon
 
         int increment_direction(int counter, int step);
         coordinates genereate_new_playerdir(direction d, int movement);
+        void change_tiles();
+        void change_floor();
         void debug_logger(int x);
     };
 
